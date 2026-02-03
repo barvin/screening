@@ -1,0 +1,8 @@
+.vscode
+build
+mass
+qc
+qc_base_data
+selective
+venv
+.venv
