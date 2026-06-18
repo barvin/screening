@@ -480,26 +480,36 @@ class Calculation:
             if len(part) > 0:
                 parts.append(part)
         for part in parts:
-            if len(part) == 0 or "blank" in part[1][0].lower():
+            if len(part) == 0:
                 continue
-            if any([indicator in part[1][0] for indicator in params["QC Level 1 indicators"].split(",")]):
+            # Find the first non-blank row to identify the part type
+            first_data_row = next((r for r in part[1:] if "blank" not in r[0].lower()), None)
+            if first_data_row is None:
+                continue
+            if any([indicator in first_data_row[0] for indicator in params["QC Level 1 indicators"].split(",")]):
                 self.qc_1_keys = list(part[0])
                 if self.year_month is None:
-                    if re.match("\\d{6}_", part[1][0][:8]):
-                        self.year_month = "20" + part[1][0][4:6] + "-" + part[1][0][2:4]
+                    if re.match("\\d{6}_", first_data_row[0][:8]):
+                        self.year_month = "20" + first_data_row[0][4:6] + "-" + first_data_row[0][2:4]
                     else:
                         self.year_month = YEAR_MONTH
                 for row in part[1:]:
+                    if "blank" in row[0].lower():
+                        continue
                     self.qc_lvl_1.append(list(row))
-            elif any([indicator in part[1][0] for indicator in params["QC Level 2 indicators"].split(",")]):
+            elif any([indicator in first_data_row[0] for indicator in params["QC Level 2 indicators"].split(",")]):
                 self.qc_2_keys = list(part[0])
                 for row in part[1:]:
+                    if "blank" in row[0].lower():
+                        continue
                     self.qc_lvl_2.append(list(row))
             else:
                 keys = list(part[0])
                 kids_keys.append(keys)
                 kids_rows = {}
                 for row in part[1:]:
+                    if "blank" in row[0].lower():
+                        continue
                     kids_rows[row[0]] = {}
                     for i in range(1, len(keys)):
                         try:
